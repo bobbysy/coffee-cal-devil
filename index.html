@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tetsu Kasuya's Devil Recipe Calculator</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☕</text></svg>"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+          Cantarell, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background-color: #f8f9fa;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 700px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      h1 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        font-size: 2rem;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-style: italic;
+      }
+
+      .input-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #555;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #8b0000;
+      }
+
+      .calculate-btn {
+        width: 100%;
+        padding: 15px;
+        background-color: #8b0000;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        margin: 20px 0;
+      }
+
+      .calculate-btn:hover {
+        background-color: #660000;
+      }
+
+      .output {
+        margin-top: 30px;
+        padding: 25px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border-left: 5px solid #8b0000;
+      }
+
+      .output h3 {
+        margin-bottom: 20px;
+        color: #2c3e50;
+        font-size: 1.4rem;
+      }
+
+      .method-info {
+        background-color: #ffe6e6;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        border-left: 4px solid #ff6b6b;
+      }
+
+      .method-info h4 {
+        margin-bottom: 8px;
+        color: #8b0000;
+      }
+
+      .method-info p {
+        margin-bottom: 5px;
+        color: #8b0000;
+        font-size: 14px;
+      }
+
+      .steps-container {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid #ecf0f1;
+        margin-top: 20px;
+      }
+
+      .steps-container h4 {
+        margin-bottom: 15px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #8b0000;
+        color: #8b0000;
+      }
+
+      .step {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #f8f9fa;
+        font-family: "Courier New", monospace;
+      }
+
+      .step:last-child {
+        border-bottom: none;
+      }
+
+      .step-time {
+        font-weight: 600;
+        color: #2c3e50;
+        min-width: 60px;
+      }
+
+      .step-action {
+        flex: 1;
+        margin: 0 15px;
+        color: #333;
+      }
+
+      .step-amount {
+        background-color: #ecf0f1;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 600;
+        min-width: 80px;
+        text-align: right;
+      }
+
+      .step-total {
+        color: #666;
+        font-size: 12px;
+        margin-left: 8px;
+      }
+
+      .mode-indicator {
+        background-color: #fff3cd;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #856404;
+        margin-left: 10px;
+      }
+
+      .pourover-mode {
+        background-color: #d4edda;
+        color: #155724;
+      }
+
+      .immersion-mode {
+        background-color: #cce5ff;
+        color: #004085;
+      }
+
+      .temperature-hot {
+        color: #dc3545;
+        font-weight: 600;
+      }
+
+      .temperature-cool {
+        color: #007bff;
+        font-weight: 600;
+      }
+
+      .summary {
+        background-color: #d4edda;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 20px;
+        border-left: 4px solid #28a745;
+      }
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 10px;
+      }
+
+      .summary-item {
+        text-align: center;
+      }
+
+      .summary-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #155724;
+      }
+
+      .summary-label {
+        font-size: 0.9rem;
+        color: #155724;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .footer {
+        text-align: center;
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+        color: #666;
+        font-style: italic;
+      }
+
+      @media (max-width: 600px) {
+        .summary-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .step {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 5px;
+        }
+
+        .step-amount {
+          align-self: flex-end;
+        }
+      }
+
+      .video-section {
+        margin-top: 30px;
+        text-align: center;
+      }
+
+      .video-section h3 {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        font-size: 1.3rem;
+      }
+
+      .video-placeholder {
+        background-color: #f8f9fa;
+        border: 2px dashed #ddd;
+        border-radius: 10px;
+        padding: 40px 20px;
+        margin: 0 auto;
+        max-width: 640px;
+        transition: border-color 0.3s;
+      }
+
+      .video-placeholder:hover {
+        border-color: #8b0000;
+      }
+
+      .video-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+      }
+
+      .video-placeholder p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+      }
+
+      .video-placeholder small {
+        color: #999;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Tetsu Kasuya's "Devil" Recipe</h1>
+      <p class="subtitle">Hario Switch Immersion Brewing Method</p>
+
+      <div class="input-group">
+        <label for="coffee">Coffee Weight (grams):</label>
+        <input
+          type="number"
+          id="coffee"
+          placeholder="e.g., 20"
+          min="1"
+          step="0.1"
+        />
+      </div>
+
+      <button class="calculate-btn" onclick="calculateDevilRecipe()">
+        Calculate Devil Recipe
+      </button>
+
+      <div id="output" class="output hidden">
+        <h3>Devil Recipe Brewing Guide</h3>
+
+        <div class="method-info">
+          <h4>Devil Recipe Overview</h4>
+          <p>
+            <strong>Equipment:</strong> Hario Switch (V60 with immersion valve)
+          </p>
+          <p><strong>Grind:</strong> Medium-fine (similar to V60 pourover)</p>
+          <p><strong>Water Ratio:</strong> 1:14 (coffee to water)</p>
+          <p><strong>Technique:</strong> Hybrid pourover + immersion brewing</p>
+        </div>
+
+        <div class="steps-container">
+          <h4>Brewing Steps</h4>
+          <div id="brewing-steps"></div>
+        </div>
+
+        <div class="summary">
+          <h4>Brewing Summary</h4>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="summary-value" id="ratio-display">1:14</div>
+              <div class="summary-label">Coffee Ratio</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-value">3:00</div>
+              <div class="summary-label">Total Time</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-value" id="total-water">280g</div>
+              <div class="summary-label">Total Water</div>
+            </div>
+            <div class="summary-item">
+              <div class="summary-value">Medium-Fine</div>
+              <div class="summary-label">Grind Size</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">Made for home baristas.</div>
+    </div>
+
+    <script>
+      /**
+       * Calculate the Devil Recipe brewing parameters
+       * Uses 1:14 ratio with hybrid pourover/immersion technique
+       */
+      function calculateDevilRecipe() {
+        const coffeeInput = document.getElementById("coffee");
+        const output = document.getElementById("output");
+
+        const coffeeWeight = parseFloat(coffeeInput.value);
+
+        // Validate inputs
+        if (!coffeeWeight || coffeeWeight <= 0) {
+          alert("Please enter a valid coffee weight");
+          return;
+        }
+
+        // Calculate Devil Recipe parameters with 2 decimal precision
+        const totalWater = parseFloat((coffeeWeight * 14).toFixed(2)); // 1:14 ratio
+        const pouroverportion = parseFloat((coffeeWeight * 6).toFixed(2)); // 6x coffee weight for first two pours
+        const pour1 = parseFloat((pouroverportion / 2).toFixed(2)); // First pour: half of pourover portion
+        const pour2 = parseFloat((pouroverportion / 2).toFixed(2)); // Second pour: half of pourover portion
+        const immersionPour = parseFloat(
+          (totalWater - pouroverportion).toFixed(2),
+        ); // Remaining water for immersion
+
+        // Generate brewing steps
+        const steps = [
+          {
+            time: "0:00",
+            action: "Start in pourover mode",
+            amount: `${pour1}g`,
+            total: parseFloat(pour1.toFixed(2)),
+            temperature: "90°C",
+            mode: "pourover",
+            detail: "Pour slowly in circular motion",
+          },
+          {
+            time: "0:30",
+            action: "Second pourover pour",
+            amount: `${pour2}g`,
+            total: parseFloat((pour1 + pour2).toFixed(2)),
+            temperature: "90°C",
+            mode: "pourover",
+            detail: "Continue circular pouring",
+          },
+          {
+            time: "1:15",
+            action: "Switch to immersion mode",
+            amount: `${immersionPour}g`,
+            total: parseFloat(totalWater.toFixed(2)),
+            temperature: "70°C",
+            mode: "immersion",
+            detail: "Close valve, pour remaining water",
+          },
+          {
+            time: "1:45",
+            action: "Switch back to flow mode",
+            amount: "0g",
+            total: parseFloat(totalWater.toFixed(2)),
+            temperature: "-",
+            mode: "pourover",
+            detail: "Open valve, let drain",
+          },
+          {
+            time: "3:00",
+            action: "Brewing complete",
+            amount: "-",
+            total: parseFloat(totalWater.toFixed(2)),
+            temperature: "-",
+            mode: "done",
+            detail: "All water should be drained",
+          },
+        ];
+
+        // Display brewing steps
+        const stepsContainer = document.getElementById("brewing-steps");
+        stepsContainer.innerHTML = "";
+
+        steps.forEach((step) => {
+          const stepDiv = document.createElement("div");
+          stepDiv.className = "step";
+
+          let temperatureClass = "";
+          if (step.temperature === "90°C") temperatureClass = "temperature-hot";
+          else if (step.temperature === "70°C")
+            temperatureClass = "temperature-cool";
+
+          let modeClass = "";
+          if (step.mode === "pourover") modeClass = "pourover-mode";
+          else if (step.mode === "immersion") modeClass = "immersion-mode";
+
+          stepDiv.innerHTML = `
+            <span class="step-time">${step.time}</span>
+            <span class="step-action">
+              ${step.action}
+              ${step.mode !== "done" ? `<span class="mode-indicator ${modeClass}">${step.mode.toUpperCase()}</span>` : ""}
+              <br><small style="color: #666;">${step.detail}</small>
+            </span>
+            <span class="step-amount">
+              ${step.amount !== "-" && step.amount !== "0g" ? step.amount : ""}
+              ${step.temperature !== "-" ? `<span class="${temperatureClass}"> ${step.temperature}</span>` : ""}
+              ${step.total && step.amount !== "-" ? `<span class="step-total">(${step.total}g total)</span>` : ""}
+            </span>
+          `;
+          stepsContainer.appendChild(stepDiv);
+        });
+
+        // Update summary information
+        const ratio = parseFloat((totalWater / coffeeWeight).toFixed(2));
+        document.getElementById("ratio-display").textContent = `1:${ratio}`;
+        document.getElementById("total-water").textContent = `${totalWater}g`;
+
+        // Show the output
+        output.classList.remove("hidden");
+        output.scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Allow Enter key to trigger calculation
+      document.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          calculateDevilRecipe();
+        }
+      });
+
+      // Auto-update total water display when coffee weight changes
+      document.getElementById("coffee").addEventListener("input", function () {
+        const coffeeWeight = parseFloat(this.value);
+
+        if (coffeeWeight && coffeeWeight > 0) {
+          const suggestedWater = parseFloat((coffeeWeight * 14).toFixed(2));
+          this.title = `Total water will be: ${suggestedWater}g (1:14 ratio)`;
+        }
+      });
+    </script>
+    <div class="video-section">
+      <h3>Learn the Technique</h3>
+      <div class="video-placeholder">
+        <iframe
+          width="560"
+          height="315"
+          src="https://www.youtube.com/embed/gC8K40kZ_6E?si=DSzEiHygqXg4r2yG"
+          title="YouTube video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+  </body>
+</html>
